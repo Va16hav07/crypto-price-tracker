@@ -1,3 +1,75 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --page: 243 245 251;
+  --panel: 255 255 255;
+  --line: 217 222 236;
+  --ink: 22 32 58;
+  --soft: 86 97 128;
+  --accent: 43 75 224;
+  --up: 0 116 92;
+  --down: 192 38 72;
+  /* Comparison series, in fixed order */
+  --s1: #257de0;
+  --s2: #f47230;
+  --s3: #00b894;
+  --s4: #f2a600;
+}
+.dark {
+  color-scheme: dark;
+  --page: 17 25 48;
+  --panel: 25 35 64;
+  --line: 50 62 98;
+  --ink: 232 236 248;
+  --soft: 158 169 201;
+  --accent: 134 157 255;
+  --up: 62 207 168;
+  --down: 255 122 146;
+  --s1: #338ced;
+  --s2: #e76624;
+  --s3: #00a888;
+  --s4: #d28e05;
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink antialiased;
+    font-family: 'Archivo Variable', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  h1 { @apply text-2xl sm:text-3xl font-bold; font-stretch: 112%; letter-spacing: -0.015em; line-height: 1.15; text-wrap: balance; }
+  h2 { @apply text-xl font-semibold; letter-spacing: -0.01em; }
+  /* Let wide tables scroll inside their panel instead of stretching the page. */
+  main .grid > * { @apply min-w-0; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-accent; }
+}
+
+@layer components {
+  .panel { @apply bg-panel border border-line rounded-lg; }
+  .btn { @apply inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-md border border-line bg-panel font-medium hover:border-accent active:scale-[0.97] transition-transform duration-100 disabled:opacity-50 disabled:active:scale-100; }
+  .btn-main { @apply bg-accent border-accent text-white dark:text-page; }
+  .icon-btn { @apply inline-flex items-center justify-center w-11 h-11 rounded-md active:scale-90 transition-transform duration-100 text-soft hover:text-ink hover:bg-line/40; }
+  .field { @apply w-full min-h-11 px-3 rounded-md border border-line bg-panel text-ink placeholder:text-soft; }
+  .label { @apply block text-sm text-soft mb-1; }
+  .seg { @apply inline-flex rounded-md border border-line bg-panel p-0.5; }
+  .seg button { @apply px-3 min-h-10 rounded text-sm text-soft hover:text-ink; }
+  .seg button[aria-pressed='true'] { @apply bg-accent text-white dark:text-page; }
+  .grid-table { @apply w-full text-sm; }
+  .grid-table th { @apply px-1.5 sm:px-3 py-2 font-medium text-soft text-right whitespace-nowrap; }
+  .grid-table td { @apply px-1.5 sm:px-3 py-2.5 text-right whitespace-nowrap border-t border-line; }
+  .grid-table .left { @apply text-left; }
+  .skeleton { @apply rounded-md bg-line/60 animate-pulse; }
+  /* Content scrolls under the bar on larger screens; phones keep the space instead. */
+  .topbar { @apply bg-panel border-b border-line sm:sticky sm:top-0 sm:z-10 sm:bg-panel/80 sm:backdrop-blur-lg; }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .topbar { background: rgb(var(--panel)); backdrop-filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

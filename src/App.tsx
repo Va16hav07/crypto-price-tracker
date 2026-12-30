@@ -1,86 +1,34 @@
-import React, { useEffect, useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import { Moon, Sun } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { ThemeProvider, useTheme } from './context/ThemeContext';
-import { CoinList } from './components/CoinList';
-import { CoinDetail } from './components/CoinDetail';
-import { getCoins } from './api/coinGecko';
-import { Coin } from './types';
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { Layout } from './components/Layout';
+import { Alerts } from './pages/Alerts';
+import { Markets } from './pages/Markets';
+import { Scorecard } from './pages/Scorecard';
+import { Portfolio } from './pages/Portfolio';
+import { StoreProvider } from './state/store';
 
-function Layout({ children }: { children: React.ReactNode }) {
-  const { theme, toggleTheme } = useTheme();
+// The chart library is only needed on these two pages.
+const CoinPage = lazy(() => import('./pages/CoinPage'));
+const Compare = lazy(() => import('./pages/Compare'));
 
+export default function App() {
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
-      <nav className="bg-white dark:bg-gray-800 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex items-center">
-              <Link to="/" className="text-xl font-bold">
-                CryptoTracker
-              </Link>
-            </div>
-            <div className="flex items-center">
-              <button
-                onClick={toggleTheme}
-                className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
-              >
-                {theme === 'dark' ? <Sun /> : <Moon />}
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {children}
-      </main>
-    </div>
-  );
-}
-
-function App() {
-  const [coins, setCoins] = useState<Coin[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    getCoins()
-      .then(setCoins)
-      .finally(() => setLoading(false));
-
-    const interval = setInterval(() => {
-      getCoins().then(setCoins);
-    }, 60000); // Update every minute
-
-    return () => clearInterval(interval);
-  }, []);
-
-  return (
-    <ThemeProvider>
-      <Router>
-        <Layout>
+    <StoreProvider>
+      <BrowserRouter>
+        <Suspense fallback={<p className="p-8 text-soft">Loading...</p>}>
           <Routes>
-            <Route
-              path="/"
-              element={
-                loading ? (
-                  <div className="text-center p-8">Loading...</div>
-                ) : (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                  >
-                    <CoinList coins={coins} />
-                  </motion.div>
-                )
-              }
-            />
-            <Route path="/coin/:id" element={<CoinDetail />} />
+            <Route element={<Layout />}>
+              <Route index element={<Markets />} />
+              <Route path="coin/:id" element={<CoinPage />} />
+              <Route path="portfolio" element={<Portfolio />} />
+              <Route path="alerts" element={<Alerts />} />
+              <Route path="scorecard" element={<Scorecard />} />
+              <Route path="compare" element={<Compare />} />
+              <Route path="*" element={<p>This page does not exist. <Link className="underline" to="/">See all coins</Link></p>} />
+            </Route>
           </Routes>
-        </Layout>
-      </Router>
-    </ThemeProvider>
+        </Suspense>
+      </BrowserRouter>
+    </StoreProvider>
   );
 }
-
-export default App;
