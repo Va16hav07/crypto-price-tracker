@@ -1,23 +1,24 @@
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, type Connect, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { analystPlugin } from './server/analyst';
+import { GET } from './api/news';
+import vercel from './vercel.json';
 
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '');
-  const limit = Number(env.AI_DAILY_LIMIT || 50);
+/** Runs the news function locally, as Vercel does online. */
+function newsApi(): Plugin {
+  const handle: Connect.SimpleHandleFunction = (_req, res) => void GET().then(async (reply) => {
+    res.writeHead(reply.status, Object.fromEntries(reply.headers));
+    res.end(await reply.text());
+  });
   return {
-    plugins: [
-      react(),
-      analystPlugin({
-        key: env.GEMINI_API_KEY?.trim() || undefined,
-        model: env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash',
-        limit: Number.isFinite(limit) && limit >= 0 ? limit : 50,
-        usageFile: '.ai-usage.local',
-      }),
-    ],
-    // The Gemini key is stored in this folder, so other websites must not read from this server.
-    server: { cors: false },
-    preview: { cors: false },
-    optimizeDeps: { exclude: ['lucide-react'] },
+    name: 'news-api',
+    configureServer: (s) => void s.middlewares.use('/api/news', handle),
+    configurePreviewServer: (s) => void s.middlewares.use('/api/news', handle),
   };
+}
+
+export default defineConfig({
+  plugins: [react(), newsApi()],
+  // Preview with the same security rules as the live site, so problems show up before deploying.
+  preview: { headers: Object.fromEntries(vercel.headers[0]!.headers.map((h) => [h.key, h.value])) },
+  optimizeDeps: { exclude: ['lucide-react'] },
 });

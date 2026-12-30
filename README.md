@@ -1,6 +1,6 @@
 # CryptoTracker
 
-A crypto dashboard that runs in the browser. Everything is free and needs no account, except the optional AI explanations.
+A crypto dashboard that runs in the browser. Everything is free and needs no account. The optional AI explanations use your own Gemini key.
 
 - **Markets:** top 250 coins with live prices, sorting, search and a watchlist
 - **Coin pages:** candlestick charts (1D to 1Y), volume, moving averages and RSI
@@ -21,13 +21,11 @@ npm run dev
 
 Other commands: `npm test`, `npm run lint`, `npm run build`.
 
-## AI explanations (optional, paid)
+## AI explanations (optional)
 
-1. Create a key in [Google AI Studio](https://aistudio.google.com).
-2. Copy `.env.example` to `.env.local` and paste the key after `GEMINI_API_KEY=`.
-3. Restart the app.
+Each visitor uses their own Gemini key, so the site needs no login and AI costs its owner nothing. Create a key in [Google AI Studio](https://aistudio.google.com/apikey), which has a free plan, and paste it on any coin page.
 
-The key stays on your computer and is never sent to the page. The app stops at 50 AI requests a day; change it with `AI_DAILY_LIMIT`. Also set a budget in your Google account.
+The key is saved in that browser only and sent only to Google. The app stops at 50 AI requests a day per browser. If billing is on for the key, also set a budget with Google.
 
 ## The outlook is not a trading signal
 
@@ -44,6 +42,8 @@ On periods it had never seen, the price ended inside the predicted range about 8
 All are free without a key, and CoinGecko limits how many requests you can make per minute.
 Watchlist, purchases and alerts are saved in this browser's storage. Clearing site data deletes them, so export a backup from the Portfolio page.
 
-## Hosting
+## Put it online
 
-`npm run build` creates a static site in `dist`. Any static host works if it serves `index.html` for unknown paths, so links such as `/coin/bitcoin` open directly. AI explanations only work when the app runs on your own computer.
+The project is set up for [Vercel](https://vercel.com): import the GitHub repository and deploy, with no settings or secret keys to add. `vercel.json` holds the page routing and security rules, and `api/news.ts` runs as a small server function, because news sites do not let browsers read their feeds.
+
+On a host without functions, everything works except the news and AI explanations. If you add a new data source, also add its address to the `Content-Security-Policy` line in `vercel.json`.

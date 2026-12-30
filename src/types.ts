@@ -45,8 +45,10 @@ export interface History {
   /** CoinGecko only supplies a price line, so its candles are flat. */
   hasCandles: boolean;
   candles: Candle[];
-  /** Index of the first candle inside the range; earlier ones warm up indicators. */
+  /** Index of the first candle inside the range; earlier ones warm up indicators and show when dragging back. */
   start: number;
+  /** Whether older candles can still be loaded. */
+  more: boolean;
 }
 
 export interface Holding {

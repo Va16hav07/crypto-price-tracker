@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { rsi, sma } from './indicators';
 import { convert, formatPercent, formatPrice } from './money';
-import { isHoldings, summarize } from './portfolio';
+import { treemap } from './treemap';
+import { isHoldings, summarize, valueOverTime } from './portfolio';
 import { dueAlerts } from './alerts';
-import { indexSeries } from './series';
+import { indexSeries, mergeHistory } from './series';
 import { matchLivePrice } from '../api/binance';
 import type { Candle, Holding, PriceAlert } from '../types';
 
@@ -56,6 +57,16 @@ describe('portfolio', () => {
     const s = summarize([lot({}), lot({ coinId: 'gone' })], (id) => (id === 'btc' ? 150 : null), rates, 'usd');
     expect(s).toMatchObject({ cost: 100, value: 150, profit: 50, unpriced: ['gone'] });
   });
+  it('follows value and cost by day, and skips days without a price', () => {
+    const D = 86_400;
+    const start = Date.parse('2026-01-01') / 1000;
+    const daily = { btc: [candle(start - D, 90), candle(start, 100), candle(start + D, 120), candle(start + 2 * D, 130)], eth: [candle(start + 2 * D, 10)] };
+    const held = [lot({}), lot({ coinId: 'eth', amount: 2, price: 8, date: '2026-01-02' })];
+    expect(valueOverTime(held, daily, rates, 'usd')).toEqual([
+      { time: start, value: 100, cost: 100 },
+      { time: start + 2 * D, value: 150, cost: 116 },
+    ]);
+  });
   it('rejects malformed backups', () => {
     expect(isHoldings([lot({})])).toBe(true);
     expect(isHoldings([lot({ amount: -1 })])).toBe(false);
@@ -85,6 +96,34 @@ describe('comparison', () => {
     const [a, b] = indexSeries([[candle(0, 50), candle(10, 100), candle(20, 200)], [candle(10, 1), candle(20, 0.5)]], 2);
     expect(a!.map((p) => p.value)).toEqual([0, 0, 100]);
     expect(b!.map((p) => p.value)).toEqual([0, 0, -50]);
+  });
+});
+
+describe('chart history', () => {
+  const history = (from: number, to: number, start: number, more = true) =>
+    ({ source: 'binance' as const, hasCandles: true, candles: Array.from({ length: to - from }, (_, i) => candle(from + i, to)), start, more });
+  it('keeps older candles through a refresh, with no gaps or repeats', () => {
+    const h = mergeHistory(history(0, 20, 12, false), history(11, 21, 2));
+    expect(h.candles.map((c) => c.time)).toEqual(Array.from({ length: 21 }, (_, i) => i));
+    expect(h.candles[11]!.close).toBe(21);
+    expect(h.candles[h.start]!.time).toBe(13);
+    expect(h.more).toBe(false);
+  });
+  it('starts over when the two do not overlap', () => {
+    const fresh = history(30, 40, 2);
+    expect(mergeHistory(history(0, 20, 5), fresh)).toBe(fresh);
+  });
+});
+
+describe('heatmap', () => {
+  it('fills the space exactly, in proportion, without spilling out', () => {
+    const t = treemap([50, 25, 15, 10], 200, 100);
+    expect(t.map((r) => Math.round(r.w * r.h))).toEqual([10000, 5000, 3000, 2000]);
+    for (const r of t) {
+      expect(r.x + r.w).toBeLessThanOrEqual(200.001);
+      expect(r.y + r.h).toBeLessThanOrEqual(100.001);
+    }
+    expect(treemap([], 10, 10)).toEqual([]);
   });
 });
 

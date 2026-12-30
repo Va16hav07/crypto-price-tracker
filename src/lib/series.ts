@@ -1,4 +1,4 @@
-import type { Candle } from '../types';
+import type { Candle, History } from '../types';
 
 export interface Point { time: number; value: number }
 
@@ -22,4 +22,14 @@ export function indexSeries(series: Candle[][], steps = 150): Point[][] {
       return { time, value: (close / base - 1) * 100 };
     });
   });
+}
+
+/** Refreshes the newest candles and keeps older ones that were loaded by dragging back. */
+export function mergeHistory(old: History, fresh: History): History {
+  const from = fresh.candles[0]?.time;
+  const last = old.candles[old.candles.length - 1]?.time;
+  // Without an overlap there would be a hidden gap between the two.
+  if (from === undefined || last === undefined || last < from || old.source !== fresh.source) return fresh;
+  const kept = old.candles.filter((c) => c.time < from);
+  return kept.length ? { ...fresh, candles: [...kept, ...fresh.candles], start: kept.length + fresh.start, more: old.more } : fresh;
 }

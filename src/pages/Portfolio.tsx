@@ -1,14 +1,80 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Trash2 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
+import { getHistory } from '../api/history';
 import { Change, CoinName, CoinPicker } from '../components/bits';
+import { ValueChart } from '../components/charts';
 import { convert, formatPrice } from '../lib/money';
-import { isHoldings, summarize } from '../lib/portfolio';
+import { isHoldings, summarize, valueOverTime, type Position } from '../lib/portfolio';
 import { useStore } from '../state/store';
+import type { Candle } from '../types';
 
 const today = () => new Date().toLocaleDateString('en-CA');
 
-export function Portfolio() {
+const SLOTS = 4;
+
+function Growth() {
+  const { holdings, coinById, rates, currency } = useStore();
+  const [data, setData] = useState<{ key: string; daily: Record<string, Candle[]>; failed: string[] } | null>(null);
+  const ids = [...new Set(holdings.map((h) => h.coinId))].filter((id) => coinById.has(id)).sort();
+  const key = ids.join(',');
+
+  useEffect(() => {
+    let current = true;
+    const wanted = key.split(',').filter(Boolean);
+    void Promise.allSettled(wanted.map((id) => getHistory(coinById.get(id)!, '1Y'))).then((r) => {
+      if (!current) return;
+      setData({
+        key,
+        daily: Object.fromEntries(r.flatMap((x, i) => (x.status === 'fulfilled' ? [[wanted[i]!, x.value.candles]] : []))),
+        failed: wanted.filter((_, i) => r[i]!.status === 'rejected'),
+      });
+    });
+    return () => { current = false; };
+    // Reload when the coins change, not on every price refresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  const points = useMemo(
+    () => (data ? valueOverTime(holdings.filter((h) => data.daily[h.coinId]), data.daily, rates, currency) : []),
+    [data, holdings, rates, currency]
+  );
+  if (data?.key !== key) return <div className="skeleton h-[308px]" role="status" aria-label="Loading chart" />;
+  return (
+    <>
+      {data.failed.length > 0 && <p role="alert" className="mb-2">Not included, no price history: {data.failed.map((id) => coinById.get(id)?.name ?? id).join(', ')}</p>}
+      {points.length > 1 ? <ValueChart points={points} currency={currency} /> : <p className="text-soft">The chart appears a day after your first purchase date.</p>}
+    </>
+  );
+}
+
+function Allocation({ positions }: { positions: Position[] }) {
+  const { holdings, coinById } = useStore();
+  const priced = positions.filter((p) => p.share !== null);
+  const firstBought = (id: string) => holdings.findIndex((h) => h.coinId === id);
+  // Colors follow purchase order, so they stay put when prices change the ranking.
+  const shown = priced.slice(0, SLOTS).sort((a, b) => firstBought(a.coinId) - firstBought(b.coinId));
+  const parts = shown.map((p, i) => ({ id: p.coinId, name: coinById.get(p.coinId)?.name ?? p.coinId, share: p.share!, color: `var(--s${i + 1})` }));
+  const rest = priced.slice(SLOTS).reduce((s, p) => s + p.share!, 0);
+  if (rest > 0) parts.push({ id: 'other', name: 'Other coins', share: rest, color: 'rgb(var(--soft))' });
+  return (
+    <>
+      <div className="flex gap-0.5 h-12 rounded-md overflow-hidden" aria-hidden>
+        {parts.map((p) => <span key={p.id} title={p.name} style={{ width: `${p.share * 100}%`, background: p.color }} />)}
+      </div>
+      <ul className="mt-4 grid gap-2.5">
+        {parts.map((p) => (
+          <li key={p.id} className="flex items-center gap-2.5">
+            <span className="w-3 h-3 rounded-sm" style={{ background: p.color }} aria-hidden />{p.name}
+            <span className="ml-auto font-bold">{(p.share * 100).toFixed(1)}%</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+export default function Portfolio() {
   const { holdings, setHoldings, priceUsd, rates, currency, coinById, loading, toast } = useStore();
   const [params] = useSearchParams();
   const [coinId, setCoinId] = useState(params.get('coin') ?? '');
@@ -71,7 +137,7 @@ export function Portfolio() {
           {holdings.length > 0 ? (
             loading && !coinById.size ? <p className="text-soft">Loading prices...</p> : (
               <>
-                <p className="text-4xl font-bold" data-testid="total">{money(s.value)}</p>
+                <p className="figure text-[clamp(2.25rem,8vw,4rem)] my-3" data-testid="total">{money(s.value)}</p>
                 <p className="mt-1 text-soft">
                   <span className={s.profit >= 0 ? 'text-up' : 'text-down'}>
                     {money(Math.abs(s.profit))} {s.profit >= 0 ? 'profit' : 'loss'}
@@ -93,6 +159,13 @@ export function Portfolio() {
           <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => void importFile(e.target.files?.[0])} />
         </div>
       </section>
+
+      {holdings.length > 0 && coinById.size > 0 && (
+        <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+          <section className="panel p-4 sm:p-5"><h2 className="mb-3">Value over time</h2><Growth /></section>
+          <section className="panel p-4 sm:p-5"><h2 className="mb-4">Allocation</h2><Allocation positions={s.positions} /></section>
+        </div>
+      )}
 
       <form onSubmit={add} className="panel p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1.3fr_1fr_auto] items-end">
         <div><label className="label" htmlFor="p-coin">Coin</label><CoinPicker id="p-coin" value={coinId} onChange={setCoinId} /></div>

@@ -21,14 +21,15 @@ export function Layout() {
     <div className="min-h-screen flex flex-col">
       <a href="#main" className="btn btn-main sr-only focus:not-sr-only focus:absolute focus:z-20 focus:m-2">Skip to content</a>
       <header className="topbar">
-        <div className="max-w-6xl w-full mx-auto px-4 py-2 flex flex-wrap items-center gap-x-6 gap-y-1">
-          <Link to="/" className="font-bold text-lg" style={{ fontStretch: '120%' }}>CryptoTracker</Link>
+        <div className="max-w-[1400px] w-full mx-auto px-4 py-2 flex flex-wrap items-center gap-x-6 gap-y-1">
+          <Link to="/" className="inline-flex items-center gap-2 font-extrabold text-lg" style={{ fontStretch: '120%' }}>
+            <img src="/icon.svg" alt="" className="w-7 h-7 hidden sm:block" />CryptoTracker</Link>
           <nav aria-label="Main" className="order-last sm:order-none w-full sm:w-auto flex justify-between sm:justify-start -mx-1.5 sm:mx-0">
             {LINKS.map(([to, label]) => (
               <NavLink
                 key={to} to={to} end={to === '/'}
                 className={({ isActive }) =>
-                  `px-1.5 sm:px-2.5 py-2 rounded-md text-[15px] sm:text-base ${isActive ? 'font-semibold text-accent' : 'text-soft hover:text-ink'}`}
+                  `px-1.5 sm:px-3 py-2 rounded-md text-[15px] sm:text-base ${isActive ? 'font-bold text-accent sm:bg-line/50' : 'text-soft hover:text-ink'}`}
               >
                 {label}
               </NavLink>
@@ -48,17 +49,17 @@ export function Layout() {
         </div>
       </header>
 
-      <main id="main" tabIndex={-1} className="outline-none max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+      <main id="main" tabIndex={-1} className="outline-none max-w-[1400px] w-full mx-auto px-4 py-6 flex-1">
         {error && (
           <div role="alert" className="panel p-3 mb-5 flex flex-wrap items-center justify-between gap-3">
             <span>{error}{time && ` Showing prices from ${time}.`}</span>
             <button className="btn" onClick={reload}>Try again</button>
           </div>
         )}
-        <Outlet />
+        <div key={pathname} className="page-in"><Outlet /></div>
       </main>
 
-      <footer className="max-w-6xl w-full mx-auto px-4 py-6 text-sm text-soft flex flex-wrap justify-between gap-2">
+      <footer className="max-w-[1400px] w-full mx-auto px-4 py-6 text-sm text-soft flex flex-wrap justify-between gap-2">
         <span>
           {live ? 'Live prices from Binance where available.' : 'Prices refresh every minute.'}
           {time && ` Market data updated ${time}.`}

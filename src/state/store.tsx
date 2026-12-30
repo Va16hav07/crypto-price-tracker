@@ -56,7 +56,7 @@ const isRates = (x: unknown) => !!x && typeof x === 'object' && (x as Rates).usd
 const REFRESH = 60_000;
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useStored<Theme>('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', (x) => x === 'light' || x === 'dark');
+  const [theme, setTheme] = useStored<Theme>('look', 'dark', (x) => x === 'light' || x === 'dark');
   const [chosen, setCurrency] = useStored<Currency>('currency', 'usd', (x) => CURRENCIES.includes(x as Currency));
   const [favorites, setFavorites] = useStored<string[]>('favorites', [], isStrings);
   const [holdings, setHoldings] = useStored<Holding[]>('holdings', [], isHoldings);

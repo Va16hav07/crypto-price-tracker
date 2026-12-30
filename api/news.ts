@@ -1,3 +1,6 @@
+// Vercel runs this file as a small server function, because news sites do not let browsers read their feeds.
+// Keep it self-contained: Vercel does not resolve imports of other project files without extensions.
+
 export interface Headline {
   title: string;
   summary: string;
@@ -39,23 +42,10 @@ export function parseFeed(xml: string, source: string): Headline[] {
   });
 }
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/** Recent headlines about the coin first, then general market news. */
-export function pickNews(all: Headline[], coin: { name: string; symbol: string }, now: number): Headline[] {
-  const names = [coin.name, coin.symbol.toUpperCase()].filter((s) => s.length >= 3).map(escape);
-  // Case matters: "NEAR" is a coin, "near" is a word.
-  const about = names.length ? new RegExp(`(?<![\\w])(?:${names.join('|')})(?![\\w])`) : null;
-  const recent = all.filter((h) => now - h.at < 48 * 3_600_000).sort((a, b) => b.at - a.at);
-  const own = recent.filter((h) => about?.test(`${h.title} ${h.summary}`)).slice(0, 12);
-  const other = recent.filter((h) => !own.includes(h)).slice(0, 10);
-  return [...own, ...other];
-}
-
 let cached: { at: number; items: Promise<Headline[]> } | null = null;
 
 export function loadNews(get: typeof fetch = fetch): Promise<Headline[]> {
-  if (cached && Date.now() - cached.at < 10 * 60_000) return cached.items;
+  if (cached && Date.now() - cached.at < 4 * 60_000) return cached.items;
   const items = Promise.allSettled(
     FEEDS.map(async ([name, url]) => {
       const res = await get(url, { signal: AbortSignal.timeout(12_000), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; RSS reader)' } });
@@ -69,4 +59,11 @@ export function loadNews(get: typeof fetch = fetch): Promise<Headline[]> {
   });
   cached = { at: Date.now(), items };
   return items;
+}
+
+/** Recent headlines, newest first. It takes no input, so every visitor shares one cached reply. */
+export async function GET(): Promise<Response> {
+  const recent = (await loadNews()).filter((h) => Date.now() - h.at < 48 * 3_600_000).sort((a, b) => b.at - a.at).slice(0, 120);
+  if (!recent.length) return Response.json({ error: 'The news sites could not be reached.' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+  return Response.json(recent, { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' } });
 }

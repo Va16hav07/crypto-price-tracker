@@ -1,5 +1,5 @@
 import { convert } from './money';
-import { CURRENCIES, type Currency, type Holding, type Rates } from '../types';
+import { CURRENCIES, type Candle, type Currency, type Holding, type Rates } from '../types';
 
 export interface Position {
   coinId: string;
@@ -73,3 +73,32 @@ export function isHolding(x: unknown): x is Holding {
 }
 
 export const isHoldings = (x: unknown): x is Holding[] => Array.isArray(x) && x.every(isHolding);
+
+export interface ValuePoint { time: number; value: number; cost: number }
+
+const DAY = 86_400;
+
+/** Daily value and money invested since the first purchase, as far back as the price history goes. */
+export function valueOverTime(holdings: Holding[], daily: Record<string, Candle[]>, rates: Rates, currency: Currency): ValuePoint[] {
+  const factor = convert(1, 'usd', currency, rates);
+  const lots = holdings.map((h) => ({
+    coinId: h.coinId, amount: h.amount, day: Date.parse(h.date) / 1000 / DAY,
+    cost: convert(h.amount * h.price, h.currency, currency, rates),
+  }));
+  const closes = new Map(Object.entries(daily).map(([id, c]) => [id, new Map(c.map((x) => [Math.floor(x.time / DAY), x.close]))]));
+  const days = [...new Set([...closes.values()].flatMap((m) => [...m.keys()]))].sort((a, b) => a - b);
+  const last = new Map<string, number>();
+  const out: ValuePoint[] = [];
+  for (const day of days) {
+    for (const [id, m] of closes) if (m.has(day)) last.set(id, m.get(day)!);
+    const held = lots.filter((l) => l.day <= day);
+    // A day with an unknown price or rate would look like a loss, so it is left out.
+    if (!held.length || factor === null || held.some((l) => !last.has(l.coinId) || l.cost === null)) continue;
+    out.push({
+      time: day * DAY,
+      value: held.reduce((s, l) => s + l.amount * last.get(l.coinId)! * factor, 0),
+      cost: held.reduce((s, l) => s + l.cost!, 0),
+    });
+  }
+  return out;
+}

@@ -4,11 +4,11 @@ import { Layout } from './components/Layout';
 import { Alerts } from './pages/Alerts';
 import { Markets } from './pages/Markets';
 import { Scorecard } from './pages/Scorecard';
-import { Portfolio } from './pages/Portfolio';
 import { StoreProvider } from './state/store';
 
-// The chart library is only needed on these two pages.
+// The chart library is only needed on these pages.
 const CoinPage = lazy(() => import('./pages/CoinPage'));
+const Portfolio = lazy(() => import('./pages/Portfolio'));
 const Compare = lazy(() => import('./pages/Compare'));
 
 export default function App() {

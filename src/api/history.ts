@@ -21,11 +21,22 @@ export async function getHistory(coin: Pick<Coin, 'id' | 'symbol' | 'current_pri
       const last = candles[candles.length - 1];
       // Short histories mean a recent Binance listing; CoinGecko goes back further.
       if (candles.length >= count && matchLivePrice(last?.close, coin.current_price) !== null) {
-        return { source: 'binance', hasCandles: true, candles, start: candles.length - count };
+        return { source: 'binance', hasCandles: true, candles, start: candles.length - count, more: true };
       }
     } catch {
       // Not listed on Binance, or Binance is unreachable: use CoinGecko below.
     }
   }
-  return { source: 'coingecko', hasCandles: false, candles: await getPriceLine(coin.id, days), start: 0 };
+  return { source: 'coingecko', hasCandles: false, candles: await getPriceLine(coin.id, days), start: 0, more: false };
+}
+
+const PAGE = 500;
+
+/** Adds the candles that come just before the ones already loaded from Binance. */
+export async function getOlder(symbol: string, range: Range, history: History): Promise<History> {
+  const pair = toPair(symbol);
+  const first = history.candles[0];
+  if (!pair || !first || !history.more) return { ...history, more: false };
+  const older = await getCandles(pair, RANGES[range].interval, PAGE, first.time);
+  return { ...history, candles: [...older, ...history.candles], start: history.start + older.length, more: older.length === PAGE };
 }

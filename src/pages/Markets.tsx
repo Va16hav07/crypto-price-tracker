@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp } from 'lucide-react';
-import { Breadth } from '../components/Breadth';
+import { Heatmap } from '../components/Heatmap';
+import { News } from '../components/News';
 import { Change, CoinName, FavoriteButton, LivePrice, Sparkline } from '../components/bits';
 import { useStore } from '../state/store';
 import type { Coin } from '../types';
@@ -20,6 +21,30 @@ type Key = keyof typeof COLUMNS;
 const WIDE = 'hidden md:table-cell';
 const onPhone = (key: Key) => key === 'name' || key === 'price' || key === 'h24';
 const PAGE = 50;
+const day = COLUMNS.h24.get;
+
+/** Takes coins sorted by today's change, best first. */
+function Movers({ sorted }: { sorted: Coin[] }) {
+  const { priceUsd } = useStore();
+  const [losers, setLosers] = useState(false);
+  const coins = losers ? sorted.slice(-5).reverse() : sorted.slice(0, 5);
+  return (
+    <section className="panel p-4" aria-label="Biggest moves in 24 hours">
+      <div className="seg mb-2">
+        <button aria-pressed={!losers} onClick={() => setLosers(false)}>Top gainers</button>
+        <button aria-pressed={losers} onClick={() => setLosers(true)}>Top losers</button>
+      </div>
+      <ul>
+        {coins.map((c) => (
+          <li key={c.id} className="flex items-center justify-between gap-3 py-1 text-sm">
+            <CoinName coin={c} />
+            <span className="text-right"><span className="block font-semibold"><LivePrice usd={priceUsd(c.id)} /></span><Change value={day(c)} /></span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export function Markets() {
   const { coins, loading, favorites, priceUsd, compact } = useStore();
@@ -45,15 +70,26 @@ export function Markets() {
   const sortBy = (key: Key) =>
     setSort((s) => (s.key === key ? { key, desc: !s.desc } : { key, desc: key !== 'rank' && key !== 'name' }));
 
+  const top = coins.slice(0, 100).filter((c) => day(c) !== null);
+  const moved = [...top].sort((a, b) => day(b)! - day(a)!);
+  const count = (sign: number) => top.filter((c) => Math.sign(day(c)!) === sign).length;
+
   if (loading && !coins.length) return (
       <div className="grid gap-6" role="status" aria-label="Loading prices">
-        <div className="skeleton h-9 max-w-xl" /><div className="skeleton h-36" /><div className="skeleton h-11 max-w-md" /><div className="skeleton h-96" />
+        <div className="skeleton h-9 max-w-xl" /><div className="skeleton h-[420px]" /><div className="skeleton h-11 max-w-md" /><div className="skeleton h-96" />
       </div>
     );
 
   return (
     <div className="grid gap-6">
-      <Breadth coins={coins} />
+      <h1>{count(1)} of the top 100 coins are up today, {count(-1)} are down</h1>
+      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+        <section aria-label="Market heatmap"><Heatmap coins={coins} /></section>
+        <div className="grid gap-6 sm:grid-cols-2 lg:flex lg:flex-col lg:h-[640px]">
+          <Movers sorted={moved} />
+          <News className="max-h-[420px] lg:max-h-none lg:flex-1" />
+        </div>
+      </div>
       <div className="flex flex-wrap gap-3">
         <input
           type="search" aria-label="Search coins" placeholder="Search by name or symbol" className="field sm:!w-72"

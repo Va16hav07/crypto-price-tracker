@@ -21,8 +21,9 @@ export function matchLivePrice(live: number | undefined, reference: number | nul
 
 type Kline = [number, string, string, string, string, string, number, string, number, string, string, ...unknown[]];
 
-export async function getCandles(pair: string, interval: string, limit: number): Promise<Candle[]> {
-  const rows = await getJson<Kline[]>(`${REST}/klines?symbol=${pair}&interval=${interval}&limit=${limit}`, 30_000);
+/** The latest candles, or the ones just before a time in Unix seconds. */
+export async function getCandles(pair: string, interval: string, limit: number, before?: number): Promise<Candle[]> {
+  const rows = await getJson<Kline[]>(`${REST}/klines?symbol=${pair}&interval=${interval}&limit=${limit}${before ? `&endTime=${before * 1000 - 1}` : ''}`, 30_000);
   return rows.map((k) => ({
     time: k[0] / 1000, open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[7], buyVolume: +k[10],
   }));
