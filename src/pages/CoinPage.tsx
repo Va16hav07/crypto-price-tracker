@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Bell, Share2, Wallet } from 'lucide-react';
+import { ArrowLeft, Share2 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { getDescription } from '../api/coingecko';
 import { getHistory, getOlder, RANGE_KEYS } from '../api/history';
@@ -32,7 +32,7 @@ function Details({ coin }: { coin: Coin }) {
   const { priceUsd, price, compact, currency, rates, toast } = useStore();
   const [range, setRange] = useState<Range>('7D');
   const [candles, setCandles] = useState(true);
-  const [averages, setAverages] = useState(true);
+  const [averages, setAverages] = useState(false);
   const [showRsi, setShowRsi] = useState(false);
   const [loaded, setLoaded] = useState<{ range: Range; history?: History; error?: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -124,12 +124,12 @@ function Details({ coin }: { coin: Coin }) {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr]">
         <section className="panel p-4 sm:p-5 lg:col-start-2" aria-label={`${coin.name} price`}>
           <div className="flex items-center gap-3">
-            <img src={coin.image} alt="" className="w-11 h-11 rounded-full bg-line" />
-            <h1 className="!text-2xl flex-1">{coin.name} <span className="font-normal text-soft">{symbol.toUpperCase()}</span></h1>
+            <img src={coin.image} alt="" className="w-8 h-8 bg-line" />
+            <h1 className="!text-xl flex-1">{coin.name} <span className="font-normal text-soft">{symbol.toUpperCase()}</span></h1>
             <FavoriteButton coin={coin} />
             <button className="icon-btn -ml-3" aria-label={`Share ${coin.name}`} onClick={() => void share()}><Share2 size={18} /></button>
           </div>
-          <p className="figure text-[clamp(2rem,9vw,2.75rem)] lg:text-[2.6rem] my-5" data-testid="price"><LivePrice usd={reference} /></p>
+          <p className="figure text-4xl my-5" data-testid="price"><LivePrice usd={reference} /></p>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
             {([['1 hour', coin.price_change_percentage_1h_in_currency], ['24 hours', coin.price_change_percentage_24h_in_currency],
               ['7 days', coin.price_change_percentage_7d_in_currency], ['30 days', coin.price_change_percentage_30d_in_currency]] as const).map(([l, v]) => (
@@ -137,8 +137,8 @@ function Details({ coin }: { coin: Coin }) {
             ))}
           </dl>
           <div className="grid grid-cols-2 gap-2 mt-5">
-            <Link className="btn btn-main !px-2" to={`/portfolio?coin=${id}`}><Wallet size={16} /> Add purchase</Link>
-            <Link className="btn !px-2" to={`/alerts?coin=${id}`}><Bell size={16} /> Set alert</Link>
+            <Link className="btn btn-main !px-2" to={`/portfolio?coin=${id}`}>Add purchase</Link>
+            <Link className="btn !px-2" to={`/alerts?coin=${id}`}>Set alert</Link>
           </div>
         </section>
         {/* On phones these groups dissolve, so the outlook and news come before the reference details. */}
@@ -186,7 +186,7 @@ function Details({ coin }: { coin: Coin }) {
         <section className="order-1">
           <h2 className="mb-2">About {coin.name}</h2>
           <p className={`max-w-prose whitespace-pre-line leading-relaxed ${open ? '' : 'line-clamp-4'}`}>{about}</p>
-          {about.length > 300 && <button className="text-accent mt-1 min-h-10" onClick={() => setOpen(!open)}>{open ? 'Show less' : 'Read more'}</button>}
+          {about.length > 300 && <button className="underline mt-1 min-h-10" onClick={() => setOpen(!open)}>{open ? 'Show less' : 'Read more'}</button>}
         </section>
       )}
         </div>

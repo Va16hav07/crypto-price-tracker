@@ -5,7 +5,7 @@ import { treemap } from './treemap';
 import { isHoldings, summarize, valueOverTime } from './portfolio';
 import { dueAlerts } from './alerts';
 import { indexSeries, mergeHistory } from './series';
-import { matchLivePrice } from '../api/binance';
+import { matchLivePrice, toPair } from '../api/binance';
 import type { Candle, Holding, PriceAlert } from '../types';
 
 const rates = { usd: 1, inr: 80, eur: 0.5 };
@@ -124,6 +124,14 @@ describe('heatmap', () => {
       expect(r.y + r.h).toBeLessThanOrEqual(100.001);
     }
     expect(treemap([], 10, 10)).toEqual([]);
+  });
+});
+
+describe('Binance pairs', () => {
+  it('prices Tether in dollars and everything else in Tether', () => {
+    expect(toPair('btc')).toBe('BTCUSDT');
+    expect(toPair('usdt')).toBe('USDTUSD');
+    expect(toPair('a-b')).toBeNull();
   });
 });
 

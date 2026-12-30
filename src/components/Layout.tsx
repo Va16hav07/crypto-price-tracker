@@ -22,14 +22,14 @@ export function Layout() {
       <a href="#main" className="btn btn-main sr-only focus:not-sr-only focus:absolute focus:z-20 focus:m-2">Skip to content</a>
       <header className="topbar">
         <div className="max-w-[1400px] w-full mx-auto px-4 py-2 flex flex-wrap items-center gap-x-6 gap-y-1">
-          <Link to="/" className="inline-flex items-center gap-2 font-extrabold text-lg" style={{ fontStretch: '120%' }}>
-            <img src="/icon.svg" alt="" className="w-7 h-7 hidden sm:block" />CryptoTracker</Link>
+          <Link to="/" className="inline-flex items-center gap-2 font-semibold">
+            <img src="/icon.svg" alt="" className="w-5 h-5 hidden sm:block" />CryptoTracker</Link>
           <nav aria-label="Main" className="order-last sm:order-none w-full sm:w-auto flex justify-between sm:justify-start -mx-1.5 sm:mx-0">
             {LINKS.map(([to, label]) => (
               <NavLink
                 key={to} to={to} end={to === '/'}
                 className={({ isActive }) =>
-                  `px-1.5 sm:px-3 py-2 rounded-md text-[15px] sm:text-base ${isActive ? 'font-bold text-accent sm:bg-line/50' : 'text-soft hover:text-ink'}`}
+                  `px-1.5 sm:px-3 py-2 text-[15px] sm:text-sm transition-colors duration-150 ${isActive ? 'text-ink' : 'text-soft hover:text-ink'}`}
               >
                 {label}
               </NavLink>
@@ -69,7 +69,7 @@ export function Layout() {
 
       <div aria-live="polite" className="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-80 grid gap-2 z-20">
         {toasts.map((t) => (
-          <div key={t.id} className="bg-ink text-page rounded-md px-4 py-3 font-medium">{t.text}</div>
+          <div key={t.id} className="bg-ink text-page px-4 py-3 font-medium">{t.text}</div>
         ))}
       </div>
     </div>

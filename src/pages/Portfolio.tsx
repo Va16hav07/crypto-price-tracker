@@ -59,13 +59,13 @@ function Allocation({ positions }: { positions: Position[] }) {
   if (rest > 0) parts.push({ id: 'other', name: 'Other coins', share: rest, color: 'rgb(var(--soft))' });
   return (
     <>
-      <div className="flex gap-0.5 h-12 rounded-md overflow-hidden" aria-hidden>
+      <div className="flex gap-0.5 h-12 overflow-hidden" aria-hidden>
         {parts.map((p) => <span key={p.id} title={p.name} style={{ width: `${p.share * 100}%`, background: p.color }} />)}
       </div>
       <ul className="mt-4 grid gap-2.5">
         {parts.map((p) => (
           <li key={p.id} className="flex items-center gap-2.5">
-            <span className="w-3 h-3 rounded-sm" style={{ background: p.color }} aria-hidden />{p.name}
+            <span className="w-3 h-3" style={{ background: p.color }} aria-hidden />{p.name}
             <span className="ml-auto font-bold">{(p.share * 100).toFixed(1)}%</span>
           </li>
         ))}
@@ -137,7 +137,7 @@ export default function Portfolio() {
           {holdings.length > 0 ? (
             loading && !coinById.size ? <p className="text-soft">Loading prices...</p> : (
               <>
-                <p className="figure text-[clamp(2.25rem,8vw,4rem)] my-3" data-testid="total">{money(s.value)}</p>
+                <p className="figure text-[clamp(2rem,7vw,3rem)] my-3" data-testid="total">{money(s.value)}</p>
                 <p className="mt-1 text-soft">
                   <span className={s.profit >= 0 ? 'text-up' : 'text-down'}>
                     {money(Math.abs(s.profit))} {s.profit >= 0 ? 'profit' : 'loss'}
@@ -177,7 +177,7 @@ export default function Portfolio() {
           <div className="flex justify-between">
             <label className="label" htmlFor="p-price">Price per coin ({currency.toUpperCase()})</label>
             {currentPrice !== null && (
-              <button type="button" className="text-sm text-accent mb-1" onClick={() => setPaid(String(+convert(currentPrice, 'usd', currency, rates)!.toPrecision(8)))}>Use current</button>
+              <button type="button" className="text-sm underline mb-1" onClick={() => setPaid(String(+convert(currentPrice, 'usd', currency, rates)!.toPrecision(8)))}>Use current</button>
             )}
           </div>
           <input id="p-price" className="field" type="number" min="0" step="any" required value={paid} onChange={(e) => setPaid(e.target.value)} />
@@ -211,7 +211,7 @@ export default function Portfolio() {
                         <td className="left">
                           {p.share !== null && (
                             <span className="inline-flex items-center gap-2">
-                              <span className="block w-24 h-2 rounded-r bg-line"><span className="block h-2 rounded-r bg-accent" style={{ width: `${p.share * 100}%` }} /></span>
+                              <span className="block w-24 h-2 bg-line"><span className="block h-2 bg-accent" style={{ width: `${p.share * 100}%` }} /></span>
                               {(p.share * 100).toFixed(1)}%
                             </span>
                           )}

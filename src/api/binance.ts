@@ -7,7 +7,9 @@ const STREAM = 'wss://data-stream.binance.vision/stream';
 /** Binance pair for a ticker, or null when the ticker cannot be one. */
 export function toPair(symbol: string): string | null {
   const s = symbol.toUpperCase();
-  return /^[A-Z0-9]{1,15}$/.test(s) && s !== 'USDT' ? `${s}USDT` : null;
+  // Other coins are priced in Tether, so Tether itself needs its dollar pair.
+  if (s === 'USDT') return 'USDTUSD';
+  return /^[A-Z0-9]{1,15}$/.test(s) ? `${s}USDT` : null;
 }
 
 /**

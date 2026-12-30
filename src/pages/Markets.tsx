@@ -127,7 +127,7 @@ export function Markets() {
             </thead>
             <tbody>
               {rows.slice(0, shown).map((c) => (
-                <tr key={c.id} className="hover:bg-page">
+                <tr key={c.id} className="hover:bg-line/30 transition-colors duration-150">
                   <td className="!px-0 !py-0"><FavoriteButton coin={c} /></td>
                   <td className={`left text-soft ${WIDE}`}>{c.market_cap_rank ?? ''}</td>
                   <td className="left"><CoinName coin={c} /></td>

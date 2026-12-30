@@ -4,17 +4,17 @@
 
 :root {
   color-scheme: light;
-  --page: 244 242 251;
+  --page: 255 255 255;
   --panel: 255 255 255;
-  --line: 220 215 236;
-  --ink: 27 21 48;
-  --soft: 95 87 124;
-  --accent: 91 52 214;
+  --line: 229 229 229;
+  --ink: 23 23 23;
+  --soft: 95 95 95;
+  --accent: 23 23 23;
   --up: 0 118 74;
   --down: 196 30 66;
   --heat-up: 6 118 74;
   --heat-down: 184 28 62;
-  --heat-flat: 108 100 136;
+  --heat-flat: 110 110 110;
   /* Comparison series, in fixed order */
   --s1: #257de0;
   --s2: #f47230;
@@ -23,17 +23,17 @@
 }
 .dark {
   color-scheme: dark;
-  --page: 18 14 32;
-  --panel: 29 24 48;
-  --line: 56 49 84;
-  --ink: 245 242 255;
-  --soft: 172 164 204;
-  --accent: 255 203 61;
+  --page: 0 0 0;
+  --panel: 0 0 0;
+  --line: 38 38 38;
+  --ink: 237 237 237;
+  --soft: 161 161 161;
+  --accent: 237 237 237;
   --up: 58 217 146;
   --down: 255 107 129;
   --heat-up: 8 126 80;
   --heat-down: 192 32 68;
-  --heat-flat: 66 58 96;
+  --heat-flat: 44 44 44;
   --s1: #338ced;
   --s2: #e76624;
   --s3: #00a888;
@@ -41,39 +41,42 @@
 }
 
 @layer base {
+  * { border-radius: 0; }
   body {
     @apply bg-page text-ink antialiased;
     font-family: 'Archivo Variable', system-ui, sans-serif;
     font-variant-numeric: tabular-nums;
   }
-  h1 { @apply text-3xl sm:text-4xl font-extrabold; font-stretch: 118%; letter-spacing: -0.025em; line-height: 1.08; text-wrap: balance; }
-  h2 { @apply text-xl font-bold; font-stretch: 108%; letter-spacing: -0.01em; }
+  h1 { @apply text-2xl sm:text-3xl font-semibold; letter-spacing: -0.03em; line-height: 1.15; text-wrap: balance; }
+  h2 { @apply text-base font-medium; }
   /* Let wide tables scroll inside their panel instead of stretching the page. */
   main .grid > * { @apply min-w-0; }
   :focus-visible { @apply outline outline-2 outline-offset-2 outline-accent; }
 }
 
 @layer components {
-  .panel { @apply bg-panel border border-line rounded-lg; }
-  input[type='checkbox'] { accent-color: rgb(var(--accent)); }
-  .figure { @apply font-extrabold; font-stretch: 118%; letter-spacing: -0.035em; line-height: 1; }
-  .heat-tile { @apply absolute flex flex-col items-center justify-center gap-1.5 overflow-hidden rounded-sm text-white; transition: background-color 400ms, filter 120ms; }
-  .heat-tile:hover { filter: brightness(1.2); }
+  .panel { @apply bg-panel border border-line; }
+  /* Browsers round their own checkboxes, so this one is drawn here. */
+  input[type='checkbox'] { @apply appearance-none w-4 h-4 border border-soft bg-panel; }
+  input[type='checkbox']:checked { @apply bg-accent border-accent; box-shadow: inset 0 0 0 3px rgb(var(--panel)); }
+  .figure { @apply font-semibold; letter-spacing: -0.04em; line-height: 1; }
+  .heat-tile { @apply absolute flex flex-col items-center justify-center gap-1.5 overflow-hidden text-white; transition: background-color 400ms; }
+  .heat-tile:hover { @apply underline underline-offset-4; }
   .heat-tile:focus-visible { @apply z-10 outline-white; outline-offset: -3px; }
-  .page-in { animation: page-in 180ms ease-out; }
-  .btn { @apply inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-md border border-line bg-panel font-medium hover:border-accent active:scale-[0.97] transition-transform duration-100 disabled:opacity-50 disabled:active:scale-100; }
-  .btn-main { @apply bg-accent border-accent text-white dark:text-page; }
-  .icon-btn { @apply inline-flex items-center justify-center w-11 h-11 rounded-md active:scale-90 transition-transform duration-100 text-soft hover:text-ink hover:bg-line/40; }
-  .field { @apply w-full min-h-11 px-3 rounded-md border border-line bg-panel text-ink placeholder:text-soft; }
+  .page-in { animation: page-in 150ms ease-out; }
+  .btn { @apply inline-flex items-center justify-center gap-2 min-h-11 px-4 border border-line bg-panel font-medium text-sm hover:border-soft active:opacity-70 transition-colors duration-150 disabled:opacity-50; }
+  .btn-main { @apply hover:border-accent hover:opacity-90 bg-accent border-accent text-white dark:text-page; }
+  .icon-btn { @apply inline-flex items-center justify-center w-11 h-11 active:opacity-70 transition-colors duration-150 text-soft hover:text-ink; }
+  .field { @apply w-full min-h-11 px-3 border border-line bg-panel text-ink placeholder:text-soft; }
   .label { @apply block text-sm text-soft mb-1; }
-  .seg { @apply inline-flex rounded-md border border-line bg-panel p-0.5; }
-  .seg button { @apply px-3 min-h-10 rounded text-sm text-soft hover:text-ink; }
-  .seg button[aria-pressed='true'] { @apply bg-accent text-white dark:text-page; }
+  .seg { @apply inline-flex; }
+  .seg button { @apply px-3 min-h-10 text-sm text-soft hover:text-ink transition-colors duration-150; }
+  .seg button[aria-pressed='true'] { @apply bg-line/70 text-ink; }
   .grid-table { @apply w-full text-sm; }
   .grid-table th { @apply px-1.5 sm:px-3 py-2 font-medium text-soft text-right whitespace-nowrap; }
   .grid-table td { @apply px-1.5 sm:px-3 py-2.5 text-right whitespace-nowrap border-t border-line; }
   .grid-table .left { @apply text-left; }
-  .skeleton { @apply rounded-md bg-line/60 animate-pulse; }
+  .skeleton { @apply bg-line/60; }
   /* Content scrolls under the bar on larger screens; phones keep the space instead. */
   .topbar { @apply bg-panel border-b border-line sm:sticky sm:top-0 sm:z-10 sm:bg-panel/80 sm:backdrop-blur-lg; }
 }

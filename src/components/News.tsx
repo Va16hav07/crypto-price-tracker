@@ -16,8 +16,8 @@ function List({ items }: { items: Headline[] }) {
       {items.map((s) => (
         <li key={s.url}>
           <a href={s.url} target="_blank" rel="noreferrer" className="group block py-3">
-            <span className="block font-semibold leading-snug group-hover:text-accent group-hover:underline">{s.title}</span>
-            <span className="block text-sm text-soft mt-1">{s.source}, {ago(s.at)}</span>
+            <span className="block text-sm leading-snug group-hover:underline">{s.title}</span>
+            <span className="block text-xs text-soft mt-1">{s.source}, {ago(s.at)}</span>
           </a>
         </li>
       ))}
@@ -47,7 +47,6 @@ export function News({ coin, className = '' }: { coin?: Coin; className?: string
   return (
     <section className={`panel p-4 flex flex-col min-h-0 ${className}`} aria-label="News">
       <h2>{name ? `${name} news` : 'Latest news'}</h2>
-      <p className="text-sm text-soft mb-1">Checked every 5 minutes</p>
       {stories ? (
         <div className="overflow-y-auto min-h-0 -mr-2 pr-2">
           {name && (stories.own.length ? <List items={stories.own} /> : <p className="py-3">No stories about {name} in the last 2 days.</p>)}

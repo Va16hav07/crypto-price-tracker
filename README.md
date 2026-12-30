@@ -1,16 +1,22 @@
 # CryptoTracker
 
-A crypto dashboard that runs in the browser. Everything is free and needs no account. The optional AI explanations use your own Gemini key.
+A minimal crypto dashboard that runs in the browser. Free, with no account needed.
 
-- **Markets:** top 250 coins with live prices, sorting, search and a watchlist
-- **Coin pages:** candlestick charts (1D to 1Y), volume, moving averages and RSI
-- **Portfolio:** record purchases and see value, profit or loss, and allocation; export and import a backup
+**Live site:** https://crpt-mu.vercel.app
+
+![Markets page with a heatmap, top gainers and news](docs/screenshot.png)
+
+## Features
+
+- **Markets:** a heatmap, top gainers and losers, and the top 250 coins with live prices, sorting, search and a watchlist
+- **Coin pages:** candlestick charts from 1 day to 1 year that load older prices as you drag, with volume and optional moving averages and RSI
+- **News:** recent headlines for each coin and the whole market
+- **Portfolio:** purchases, profit or loss, value over time and allocation, with backup export and import
 - **Price alerts:** work while the app is open in a tab
 - **Compare:** up to four coins by percentage change
-- USD, INR, EUR, GBP and JPY; light and dark themes
-
-- **Price outlook (experimental):** the likely price range from 1 hour to 30 days ahead, with a scorecard that checks recorded outlooks
-- **AI explanations:** Gemini reads recent headlines and market data, and links its sources
+- **Price outlook (experimental):** the likely price range from 1 hour to 30 days ahead, with a scorecard that keeps the misses
+- **AI explanations (optional):** Gemini reads recent headlines and market data, and links its sources
+- USD, INR, EUR, GBP and JPY, with dark and light themes
 
 ## Run it
 
@@ -35,11 +41,12 @@ On periods it had never seen, the price ended inside the predicted range about 8
 
 ## Where the data comes from
 
-- [CoinGecko](https://www.coingecko.com) public API: coin list, market data, exchange rates, and charts for coins Binance does not list
+- [CoinGecko](https://www.coingecko.com) public API: coin list, market data, exchange rates, and price lines, without candles, for coins Binance does not list
 - Binance public market data: live prices and candles
 - News feeds from Cointelegraph, Decrypt, The Block and Bitcoin Magazine, and the Fear and Greed index from alternative.me
 
 All are free without a key, and CoinGecko limits how many requests you can make per minute.
+
 Watchlist, purchases and alerts are saved in this browser's storage. Clearing site data deletes them, so export a backup from the Portfolio page.
 
 ## Put it online

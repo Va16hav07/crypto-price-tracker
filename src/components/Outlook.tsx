@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DAILY_LIMIT, getAnalysis, getAnswer, looksLikeKey, usedToday, type AiAnalysis, type AiAnswer, type AiPoint, type AiSource } from '../api/ai';
 import { getMood, getOutlook, MODELS, type Outlook as Result } from '../api/outlook';
@@ -86,7 +85,7 @@ export function Outlook({ coin }: { coin: Coin }) {
               <p className="text-xl figure !leading-tight" data-testid="range">{price(shown.low)} to {price(shown.high)}</p>
               <p className="text-sm mt-1">Down {drop!.toFixed(1)}% to up {rise!.toFixed(1)}% from {price(shown.price)}</p>
               <p className="text-sm text-soft mt-1 max-w-prose">
-                In testing, the price ended inside this range {percent(test.rangeHit)} of the time, so about 1 time in 5 it ends outside.
+                Held {percent(test.rangeHit)} of the time in testing.
               </p>
             </div>
             {up !== null && (
@@ -94,10 +93,10 @@ export function Outlook({ coin }: { coin: Coin }) {
                 <p className="text-soft text-sm">Direction, a very weak signal</p>
                 <p className="text-xl figure" data-testid="chance">{up}% up, {100 - up}% down</p>
                 <div className="flex gap-0.5 h-2 my-2" aria-hidden>
-                  <span className="bg-up rounded-l" style={{ width: `${up}%` }} /><span className="bg-down rounded-r flex-1" />
+                  <span className="bg-up" style={{ width: `${up}%` }} /><span className="bg-down flex-1" />
                 </div>
                 <p className="text-sm text-soft">
-                  In testing, the direction was right {(test.accuracy! * 100).toFixed(1)}% of the time. A coin flip gets 50%, and trading fees cost more than the difference. Do not trade on it.
+                  Right {(test.accuracy! * 100).toFixed(1)}% of the time in testing, about the same as a coin flip. Do not trade on it.
                 </p>
               </div>
             )}
@@ -111,10 +110,9 @@ export function Outlook({ coin }: { coin: Coin }) {
         ))}
         {shown && (
           <p className="text-sm text-soft mt-3">
-            {up === null && 'No up or down chance is shown, because direction could not be predicted this far ahead. '}
-            Updated at {clock(shown.madeAt)}.{' '}
-            {tracked && <>The outlook recorded at {when(tracked.madeAt)} will be checked at {when(tracked.dueAt)}. </>}
-            <Link className="underline hover:text-ink" to="/scorecard">See the scorecard</Link>
+            {up === null && 'Direction cannot be predicted this far ahead. '}
+            {tracked && <>Result due {when(tracked.dueAt)}. </>}
+            <Link className="underline hover:text-ink" to="/scorecard">Scorecard</Link>
           </p>
         )}
     </section>
@@ -180,7 +178,7 @@ export function Analyst({ coin }: { coin: Coin }) {
         <h2>What is moving {coin.name}?</h2>
         {key && (
           <button className="btn btn-main" disabled={busy !== null} onClick={() => void explain()}>
-            <Sparkles size={16} aria-hidden /> {busy === 'analysis' ? 'Reading the news...' : analysis ? 'Explain again' : 'Explain with AI'}
+            {busy === 'analysis' ? 'Reading the news...' : analysis ? 'Explain again' : 'Explain with AI'}
           </button>
         )}
       </div>

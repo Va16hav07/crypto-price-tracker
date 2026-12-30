@@ -34,10 +34,10 @@ export function Heatmap({ coins }: { coins: Coin[] }) {
 
   return (
     <div>
-      <div ref={box} className="relative h-[420px] lg:h-[612px] rounded-lg overflow-hidden">
+      <div ref={box} className="relative h-[420px] lg:h-[612px] overflow-hidden">
         {tiles.map(({ coin, x, y, w, h }) => {
           const symbol = coin.symbol.toUpperCase();
-          const text = Math.min(w / (Math.max(symbol.length, 3) * 0.95 + 0.6), h / 3.2, 60);
+          const text = Math.min(w / (Math.max(symbol.length, 3) * 0.95 + 0.6), h / 3.2, 32);
           return (
             <Link
               key={coin.id} to={`/coin/${coin.id}`} title={coin.name}
@@ -46,8 +46,8 @@ export function Heatmap({ coins }: { coins: Coin[] }) {
             >
               {text >= 9 && (
                 <>
-                  <span className="font-extrabold leading-none" style={{ fontSize: text, fontStretch: '115%' }}>{symbol}</span>
-                  {w > 48 && <span className="font-medium leading-none" style={{ fontSize: Math.max(11, text * 0.45) }}>{formatPercent(change(coin))}</span>}
+                  <span className="font-medium leading-none" style={{ fontSize: text }}>{symbol}</span>
+                  {w > 48 && <span className="leading-none" style={{ fontSize: Math.max(11, text * 0.5) }}>{formatPercent(change(coin))}</span>}
                 </>
               )}
             </Link>
@@ -57,12 +57,12 @@ export function Heatmap({ coins }: { coins: Coin[] }) {
       <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-soft mt-2">
         <span className="inline-flex items-center gap-2">
           -{FULL_COLOR_AT}%
-          <span className="flex rounded-sm overflow-hidden" aria-hidden>
+          <span className="flex overflow-hidden" aria-hidden>
             {[-6, -4, -2, 0, 2, 4, 6].map((v) => <span key={v} className="w-5 h-3" style={{ background: heat(v) }} />)}
           </span>
           +{FULL_COLOR_AT}%
         </span>
-        Change in 24 hours. Bigger tiles are bigger coins. Stablecoins are left out.
+        24-hour change, sized by market cap. No stablecoins.
       </p>
     </div>
   );

@@ -200,7 +200,7 @@ export function PriceChart({ history, latest, factor, currency, candles, average
           <span className="inline-flex flex-wrap gap-x-4">
             <Key color="var(--s2)" text="20-period average" /><Key color="var(--s1)" text="50-period average" />
           </span>
-        ) : 'Point at the chart for details.'}
+        ) : null}
       </p>
       <div ref={main} className="h-[380px] lg:h-[520px]" />
       {showRsi && (
